@@ -1,6 +1,6 @@
 # Bingo musical
 
-## Hitos 1 y 2 de 8: Docker y primer JSON
+## Hitos 1–3 de 8: Docker, primer JSON y React
 
 El hito 1 prepara Docker Compose con Apache/PHP 8.5 y MariaDB 11.4. El hito 2 añade `GET /api/catalogo.php`, que devuelve nueve canciones de prueba usando el contrato JSON común. MariaDB queda preparada, pero todavía no se consulta.
 
@@ -45,5 +45,17 @@ Con los contenedores en marcha, ejecuta la prueba desde PowerShell:
 ```
 
 La prueba comprueba tanto el GET correcto como el rechazo de POST con el contrato JSON esperado.
+
+### Frontend React
+
+Se necesita Node.js 20.19 o superior. Con Docker y el backend en marcha en el puerto 8093, abre otra terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Abre `http://localhost:5174`. Vite sirve React en ese puerto y reenvía `/api` y `/audio` al backend; la página carga el catálogo, muestra el cartón de nueve canciones o un error visible si la API no está disponible.
 
 El `.env` local no se sube a Git. Solo `.env.example`, sin contraseñas reales, forma parte del proyecto.
