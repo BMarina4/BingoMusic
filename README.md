@@ -1,6 +1,6 @@
 # Bingo musical
 
-## Hitos 1–3 de 8: Docker, primer JSON y React
+## Hitos 1–4 de 8: Docker, primer JSON, React y POST validado
 
 El hito 1 prepara Docker Compose con Apache/PHP 8.5 y MariaDB 11.4. El hito 2 añade `GET /api/catalogo.php`, que devuelve nueve canciones de prueba usando el contrato JSON común. MariaDB queda preparada, pero todavía no se consulta.
 
@@ -57,5 +57,17 @@ npm run dev
 ```
 
 Abre `http://localhost:5174`. Vite sirve React en ese puerto y reenvía `/api` y `/audio` al backend; la página carga el catálogo, muestra el cartón de nueve canciones o un error visible si la API no está disponible.
+
+### Disponibilidad de emoción y temas
+
+El formulario envía `POST /api/disponibilidad.php` como JSON. PHP acepta las emociones y temas definidos en `backend/lib/emociones.php`; por ejemplo, `calma` responde 200 y `feliz` responde 422. Las respuestas conservan el contrato JSON común.
+
+Con Docker en marcha, ejecuta las pruebas desde PowerShell:
+
+```powershell
+.\backend\tests\disponibilidad.ps1
+```
+
+La prueba verifica el POST válido, emociones/temas inválidos (422) y bodies mal formados (400).
 
 El `.env` local no se sube a Git. Solo `.env.example`, sin contraseñas reales, forma parte del proyecto.

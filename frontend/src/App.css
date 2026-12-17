@@ -26,6 +26,48 @@ body {
   margin-top: 0;
 }
 
+.tarjeta {
+  margin-bottom: 1rem;
+  padding: 1.25rem;
+  border: 1px solid #dce5f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.tarjeta > label,
+.tarjeta legend {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.tarjeta select {
+  min-width: 220px;
+  padding: 0.4rem;
+}
+
+.tarjeta fieldset {
+  margin: 1rem 0;
+  padding: 0;
+  border: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.25rem 0.75rem 0.25rem 0;
+}
+
+.tarjeta button {
+  padding: 0.55rem 0.8rem;
+  border: 0;
+  border-radius: 6px;
+  background: #1658bd;
+  color: #fff;
+  cursor: pointer;
+}
+
 .carton {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

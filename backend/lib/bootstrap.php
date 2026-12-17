@@ -6,3 +6,4 @@ ini_set('log_errors', '1');
 
 require_once __DIR__ . '/http.php';
 require_once __DIR__ . '/canciones_prueba.php';
+require_once __DIR__ . '/emociones.php';

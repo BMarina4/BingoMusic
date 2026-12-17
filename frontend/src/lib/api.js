@@ -25,3 +25,14 @@ export async function api(ruta, opciones = {}) {
 
   return json.data;
 }
+
+export function postJson(ruta, datos, csrf = null) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (csrf) headers['X-CSRF-Token'] = csrf;
+
+  return api(ruta, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(datos),
+  });
+}

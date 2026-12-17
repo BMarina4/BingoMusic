@@ -44,6 +44,22 @@ function exigir_metodo(string $metodo): void
     }
 }
 
+function leer_json(): array
+{
+    $body = file_get_contents('php://input');
+    $objeto = json_decode($body);
+    if (!$objeto instanceof stdClass) {
+        throw new ErrorApi(400, 'invalid_json', 'El body debe ser un objeto JSON');
+    }
+
+    $datos = json_decode($body, true);
+    if (!is_array($datos)) {
+        throw new ErrorApi(400, 'invalid_json', 'El body debe ser un objeto JSON');
+    }
+
+    return $datos;
+}
+
 function ejecutar_api(callable $endpoint): never
 {
     try {
