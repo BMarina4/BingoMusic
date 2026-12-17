@@ -68,6 +68,54 @@ body {
   cursor: pointer;
 }
 
+.tarjeta button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.cuenta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.cuenta h2,
+.cuenta p {
+  margin: 0 0 0.6rem;
+}
+
+.cuenta-modos {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.cuenta-form {
+  display: grid;
+  width: min(100%, 420px);
+  gap: 0.8rem;
+}
+
+.cuenta-form label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.cuenta-form input {
+  min-width: 0;
+  padding: 0.55rem;
+  border: 1px solid #aebed1;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.cuenta-form .aviso {
+  margin: 0;
+}
+
 .carton {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -1,8 +1,8 @@
 # Bingo musical
 
-## Hitos 1–6 de 8: Docker, API, React, datos y reglas
+## Hitos 1–7 de 8: Docker, API, React, datos, reglas y cuentas
 
-El proyecto avanza por hitos: Docker y el contrato JSON (1–2), React y POST validado (3–4), y ahora conexiones con MariaDB/Supabase (5). En modo demo, el catálogo devuelve nueve canciones ficticias; en modo real lo consulta en Supabase.
+El proyecto avanza por hitos: Docker y el contrato JSON (1–2), React y POST validado (3–4), MariaDB/Supabase (5), reglas del juego (6) y cuentas/sesiones (7). En modo demo, el catálogo devuelve nueve canciones ficticias; en modo real lo consulta en Supabase.
 
 ### Requisitos
 
@@ -96,5 +96,17 @@ docker compose exec web php /var/www/tests/reglas.php
 ```
 
 La prueba comprueba modos y filtros válidos e inválidos, cantidades y repeticiones, el reparto mix 5 + 4, línea horizontal y bingo completo.
+
+### Cuentas, sesión y CSRF
+
+La interfaz permite crear cuenta, iniciar sesión y cerrar sesión. La API ofrece `POST /api/register.php`, `POST /api/login.php`, `GET /api/session.php` y `POST /api/logout.php`. Las contraseñas se almacenan con `password_hash`; la sesión usa una cookie `HttpOnly` y `SameSite=Lax`, y los POST requieren `X-CSRF-Token`. El identificador de sesión y el token CSRF se regeneran al autenticar; las credenciales no se guardan en `localStorage`.
+
+Con Docker y MariaDB en marcha, ejecuta la prueba integral desde el contenedor web:
+
+```powershell
+docker compose exec web php /var/www/tests/cuentas.php
+```
+
+La prueba comprueba registro y duplicados, login correcto e incorrecto, persistencia de sesión, CSRF y logout; la cuenta temporal se elimina al terminar.
 
 El `.env` local no se sube a Git. Solo `.env.example`, sin contraseñas reales, forma parte del proyecto.
