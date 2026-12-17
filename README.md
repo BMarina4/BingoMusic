@@ -1,6 +1,6 @@
 # Bingo musical
 
-## Hitos 1–5 de 8: Docker, API, React, POST y datos
+## Hitos 1–6 de 8: Docker, API, React, datos y reglas
 
 El proyecto avanza por hitos: Docker y el contrato JSON (1–2), React y POST validado (3–4), y ahora conexiones con MariaDB/Supabase (5). En modo demo, el catálogo devuelve nueve canciones ficticias; en modo real lo consulta en Supabase.
 
@@ -86,5 +86,15 @@ docker compose up -d --force-recreate web
 ```
 
 `CATALOGO_DEMO=1` sirve nueve canciones ficticias para desarrollo sin Supabase. Con `CATALOGO_DEMO=0`, PHP consulta Supabase y devuelve un 503 controlado si faltan credenciales o el servicio no responde; no sustituye silenciosamente el catálogo real por datos de prueba. `backend/tests/datos.php` comprueba PDO, la restricción del email, el modo demo y el error de configuración.
+
+### Reglas del juego
+
+`backend/lib/juego.php` contiene funciones puras para validar filtros, seleccionar canciones, comprobar disponibilidad, crear cartón/sorteo y detectar línea o bingo. Se prueban con catálogos de arrays; no necesitan React, MariaDB ni Supabase:
+
+```powershell
+docker compose exec web php /var/www/tests/reglas.php
+```
+
+La prueba comprueba modos y filtros válidos e inválidos, cantidades y repeticiones, el reparto mix 5 + 4, línea horizontal y bingo completo.
 
 El `.env` local no se sube a Git. Solo `.env.example`, sin contraseñas reales, forma parte del proyecto.
