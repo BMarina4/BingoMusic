@@ -1,8 +1,8 @@
 # Bingo musical
 
-## Hitos 1–7 de 8: Docker, API, React, datos, reglas y cuentas
+## Hitos 1–8: Docker, API, React, datos, reglas, cuentas y partidas
 
-El proyecto avanza por hitos: Docker y el contrato JSON (1–2), React y POST validado (3–4), MariaDB/Supabase (5), reglas del juego (6) y cuentas/sesiones (7). En modo demo, el catálogo devuelve nueve canciones ficticias; en modo real lo consulta en Supabase.
+El proyecto incluye Docker, API, React, MariaDB/Supabase, reglas, cuentas y partidas. El catálogo local usa los archivos de `backend/public/audio`; también puede consultarse desde Supabase.
 
 ### Requisitos
 
@@ -48,19 +48,17 @@ La prueba comprueba tanto el GET correcto como el rechazo de POST con el contrat
 
 ### Frontend React
 
-Se necesita Node.js 20.19 o superior. Con Docker y el backend en marcha en el puerto 8093, abre otra terminal:
+Se necesita Node.js 20.19 o superior. Con Docker y el backend en marcha en el puerto 8093, abre otra terminal. También puedes iniciar Vite directamente desde la raíz:
 
 ```powershell
-cd frontend
-npm install
-npm run dev
+npm.cmd run dev
 ```
 
-Abre `http://localhost:5174`. Vite sirve React en ese puerto y reenvía `/api` y `/audio` al backend; la página carga el catálogo, muestra el cartón de nueve canciones o un error visible si la API no está disponible.
+Abre `http://localhost:5174`. Vite sirve React en ese puerto y reenvía `/api` y `/audio` al backend. Desde la página puedes configurar una partida, sortear canciones y consultar el historial de tu cuenta. La imagen del cartón está en `frontend/public/bingo.png`.
 
 ### Disponibilidad de emoción y temas
 
-El formulario envía `POST /api/disponibilidad.php` como JSON. PHP acepta las emociones y temas definidos en `backend/lib/emociones.php`; por ejemplo, `calma` responde 200 y `feliz` responde 422. Las respuestas conservan el contrato JSON común.
+La interfaz envía `POST /api/disponibilidad.php` con `{modo, emociones, temas, total_sorteo}` y token CSRF. PHP valida los filtros y devuelve el número de canciones disponibles y si hay suficientes para el tamaño elegido. El modo simple requiere una emoción; el mix, dos emociones distintas y un reparto de cartón 5 + 4.
 
 Con Docker en marcha, ejecuta las pruebas desde PowerShell:
 
@@ -85,7 +83,7 @@ Para Supabase, ejecuta `sql/supabase/01-catalogo.sql` y después `02-datos.sql` 
 docker compose up -d --force-recreate web
 ```
 
-`CATALOGO_DEMO=1` sirve nueve canciones ficticias para desarrollo sin Supabase. Con `CATALOGO_DEMO=0`, PHP consulta Supabase y devuelve un 503 controlado si faltan credenciales o el servicio no responde; no sustituye silenciosamente el catálogo real por datos de prueba. `backend/tests/datos.php` comprueba PDO, la restricción del email, el modo demo y el error de configuración.
+`CATALOGO_DEMO=1` crea el catálogo local a partir de los MP3 en `backend/public/audio`. En modo Supabase, PHP devuelve un 503 controlado si faltan credenciales o el servicio no responde; no sustituye silenciosamente el catálogo real por datos locales. `backend/tests/datos.php` comprueba PDO, la restricción del email, el catálogo local y el error de configuración.
 
 ### Reglas del juego
 
@@ -108,5 +106,18 @@ docker compose exec web php /var/www/tests/cuentas.php
 ```
 
 La prueba comprueba registro y duplicados, login correcto e incorrecto, persistencia de sesión, CSRF y logout; la cuenta temporal se elimina al terminar.
+
+### Partidas, sorteo e historial
+
+Las rutas de partidas crean un cartón y un sorteo únicos, avanzan una canción por turno, permiten marcar solo canciones ya sorteadas, detectan línea y bingo, guardan partidas abandonadas y muestran el historial de cada usuario. Las escrituras comprueban CSRF, propiedad y versión para evitar sobrescribir cambios de otra ventana. La API ofrece `POST /api/partidas/crear.php`, `GET /api/partidas/listar.php`, `GET /api/partidas/leer.php?id=ID`, `POST /api/partidas/avanzar.php`, `POST /api/partidas/marcar.php` y `POST /api/partidas/abandonar.php`.
+
+En volúmenes recién creados Docker aplica el esquema automáticamente. Si la base de datos ya existía, aplica la migración necesaria para actualizar la restricción del tamaño del sorteo:
+
+```powershell
+Get-Content .\sql\mariadb\02-tamano-sorteo.sql | docker compose exec -T mariadb sh -c 'mariadb -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE"'
+docker compose exec web php /var/www/tests/partidas.php
+```
+
+La prueba integral verifica creación idempotente, propiedad, sorteo, marcas, versiones, bingo, abandono e historial, y elimina las cuentas y partidas temporales.
 
 El `.env` local no se sube a Git. Solo `.env.example`, sin contraseñas reales, forma parte del proyecto.

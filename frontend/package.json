@@ -1,17 +1,19 @@
 {
-  "name": "bingo-musical-frontend",
+  "name": "bingo-musical",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test src/lib/audio.test.js && docker compose exec -T web php /var/www/tests/reglas.php"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^5.0.0",
     "vite": "^7.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
-  }
+  },
+  "devDependencies": {}
 }

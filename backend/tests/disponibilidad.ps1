@@ -4,12 +4,17 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $uri = "$($BaseUrl.TrimEnd('/'))/api/disponibilidad.php"
+$sessionUri = "$($BaseUrl.TrimEnd('/'))/api/session.php"
+$webSession = New-Object Microsoft.PowerShell.Commands.WebRequestSession
+$session = Invoke-WebRequest -Uri $sessionUri -Method GET -WebSession $webSession -UseBasicParsing
+$csrf = ($session.Content | ConvertFrom-Json).data.csrf_token
 
 function Invoke-AvailabilityRequest {
     param([string]$Body)
 
     try {
         $response = Invoke-WebRequest -Uri $uri -Method POST `
+            -WebSession $webSession -Headers @{ 'X-CSRF-Token' = $csrf } `
             -ContentType 'application/json' -Body $Body -UseBasicParsing
         return [pscustomobject]@{
             Status = [int]$response.StatusCode
@@ -51,8 +56,8 @@ function Assert-ApiResponse {
 
     $body = $Response.Body | ConvertFrom-Json
     if ($ExpectedStatus -eq 200) {
-        if ($body.ok -ne $true -or $body.data.emotion -ne 'calma' -or
-            @($body.data.themes).Count -ne 1 -or $body.data.themes[0] -ne 'cine') {
+        if ($body.ok -ne $true -or $body.data.modo -ne 'simple' -or
+            $body.data.total_sorteo -ne 9 -or $body.data.disponible -ne $true) {
             throw 'El POST válido no devuelve el contrato de éxito esperado'
         }
     } elseif ($body.ok -ne $false -or $body.error.code -ne $ExpectedCode -or
@@ -61,17 +66,20 @@ function Assert-ApiResponse {
     }
 }
 
-$valid = Invoke-AvailabilityRequest -Body '{"emotion":"calma","themes":["cine"]}'
+$valid = Invoke-AvailabilityRequest -Body '{"modo":"simple","emociones":["calma"],"temas":[],"total_sorteo":9}'
 Assert-ApiResponse -Response $valid -ExpectedStatus 200 -ExpectedCode ''
 
-$invalidEmotion = Invoke-AvailabilityRequest -Body '{"emotion":"feliz"}'
-Assert-ApiResponse -Response $invalidEmotion -ExpectedStatus 422 -ExpectedCode 'invalid_emotion'
+$invalidEmotion = Invoke-AvailabilityRequest -Body '{"modo":"simple","emociones":["feliz"],"temas":[],"total_sorteo":9}'
+Assert-ApiResponse -Response $invalidEmotion -ExpectedStatus 422 -ExpectedCode 'invalid_emotions'
 
-$missingEmotion = Invoke-AvailabilityRequest -Body '{}'
-Assert-ApiResponse -Response $missingEmotion -ExpectedStatus 422 -ExpectedCode 'invalid_emotion'
+$missingEmotion = Invoke-AvailabilityRequest -Body '{"modo":"simple","emociones":[],"temas":[],"total_sorteo":9}'
+Assert-ApiResponse -Response $missingEmotion -ExpectedStatus 422 -ExpectedCode 'invalid_emotions'
 
-$invalidThemes = Invoke-AvailabilityRequest -Body '{"emotion":"calma","themes":"cine"}'
-Assert-ApiResponse -Response $invalidThemes -ExpectedStatus 422 -ExpectedCode 'invalid_theme'
+$invalidThemes = Invoke-AvailabilityRequest -Body '{"modo":"simple","emociones":["calma"],"temas":"cine","total_sorteo":9}'
+Assert-ApiResponse -Response $invalidThemes -ExpectedStatus 422 -ExpectedCode 'invalid_themes'
+
+$invalidSize = Invoke-AvailabilityRequest -Body '{"modo":"simple","emociones":["calma"],"temas":[],"total_sorteo":8}'
+Assert-ApiResponse -Response $invalidSize -ExpectedStatus 422 -ExpectedCode 'invalid_draw_size'
 
 $malformedJson = Invoke-AvailabilityRequest -Body 'hola'
 Assert-ApiResponse -Response $malformedJson -ExpectedStatus 400 -ExpectedCode 'invalid_json'
@@ -79,4 +87,4 @@ Assert-ApiResponse -Response $malformedJson -ExpectedStatus 400 -ExpectedCode 'i
 $jsonArray = Invoke-AvailabilityRequest -Body '[]'
 Assert-ApiResponse -Response $jsonArray -ExpectedStatus 400 -ExpectedCode 'invalid_json'
 
-Write-Output 'OK: POST válido 200; emoción/tema inválidos 422; body inválido 400.'
+Write-Output 'OK: disponibilidad válida 200; filtros/tamaño inválidos 422; body inválido 400.'

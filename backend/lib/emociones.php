@@ -2,18 +2,18 @@
 declare(strict_types=1);
 
 const EMOCIONES = [
-    'tristeza' => ['Tristeza', '#4679BD'],
-    'alegria' => ['Alegría', '#E6B422'],
-    'rabia' => ['Rabia', '#C74440'],
-    'calma' => ['Calma', '#319B92'],
-    'melancolia' => ['Melancolía', '#83749A'],
-    'energia' => ['Energía', '#E87828'],
-    'esperanza' => ['Esperanza', '#45965A'],
-    'nostalgia' => ['Nostalgia', '#AB7955'],
-    'euforia' => ['Euforia', '#C34C98'],
-    'tension' => ['Tensión', '#7051A0'],
-    'ternura' => ['Ternura', '#D4829C'],
-    'sorpresa' => ['Sorpresa', '#2E9EB2'],
+    'tristeza' => 'Tristeza',
+    'alegria' => 'Alegría',
+    'rabia' => 'Rabia',
+    'calma' => 'Calma',
+    'melancolia' => 'Melancolía',
+    'energia' => 'Energía',
+    'esperanza' => 'Esperanza',
+    'nostalgia' => 'Nostalgia',
+    'euforia' => 'Euforia',
+    'tension' => 'Tensión',
+    'ternura' => 'Ternura',
+    'sorpresa' => 'Sorpresa',
 ];
 
 const TEMAS = [
@@ -25,12 +25,15 @@ const TEMAS = [
     'clasicos' => 'Clásicos',
 ];
 
-function es_emocion_valida(mixed $valor): bool
+function lista_slug_valida(mixed $valor, array $permitidos, int $maximo): bool
 {
-    return is_string($valor) && array_key_exists($valor, EMOCIONES);
-}
-
-function es_tema_valido(mixed $valor): bool
-{
-    return is_string($valor) && array_key_exists($valor, TEMAS);
+    if (!is_array($valor) || !array_is_list($valor) || count($valor) > $maximo) {
+        return false;
+    }
+    foreach ($valor as $slug) {
+        if (!is_string($slug) || !array_key_exists($slug, $permitidos)) {
+            return false;
+        }
+    }
+    return count(array_unique($valor)) === count($valor);
 }

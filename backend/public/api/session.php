@@ -1,9 +1,8 @@
 <?php
 declare(strict_types=1);
-
 require __DIR__ . '/../../lib/bootstrap.php';
 
-ejecutar_api(static function (): void {
+ejecutar_api(function (): void {
     exigir_metodo('GET');
     $usuario = usuario_sesion();
     if ($usuario !== null) {

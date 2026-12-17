@@ -1,30 +1,19 @@
 <?php
 declare(strict_types=1);
-
 require __DIR__ . '/../../lib/bootstrap.php';
 
-ejecutar_api(static function (): void {
+ejecutar_api(function (): void {
     exigir_metodo('POST');
+    exigir_csrf();
     $entrada = leer_json();
-
-    $emocion = $entrada['emotion'] ?? null;
-    if (!es_emocion_valida($emocion)) {
-        throw new ErrorApi(422, 'invalid_emotion', 'Emoción no permitida');
+    $filtros = validar_filtros(
+        $entrada['modo'] ?? null,
+        $entrada['emociones'] ?? null,
+        $entrada['temas'] ?? []
+    );
+    $total = $entrada['total_sorteo'] ?? null;
+    if (!is_int($total) || $total < 9 || $total > 15) {
+        throw new ErrorApi(422, 'invalid_draw_size', 'El sorteo debe tener entre 9 y 15 canciones.');
     }
-
-    $temas = $entrada['themes'] ?? [];
-    if (!is_array($temas) || !array_is_list($temas)) {
-        throw new ErrorApi(422, 'invalid_theme', 'Los temas deben ser una lista');
-    }
-
-    foreach ($temas as $tema) {
-        if (!es_tema_valido($tema)) {
-            throw new ErrorApi(422, 'invalid_theme', 'Tema no permitido');
-        }
-    }
-
-    responder_json([
-        'emotion' => $emocion,
-        'themes' => array_values(array_unique($temas)),
-    ]);
+    responder_json(comprobar_disponibilidad(catalogo_activo(), $filtros, $total));
 });

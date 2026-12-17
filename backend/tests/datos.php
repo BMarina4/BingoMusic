@@ -38,21 +38,35 @@ try {
     }
 }
 
-$fila = normalizar_cancion(canciones_prueba()[0]);
+$fila = normalizar_cancion([
+    'id' => 1,
+    'title' => 'Canción de prueba',
+    'artist' => 'Artista de prueba',
+    'audio_path' => '/audio/prueba.mp3',
+    'theme_slug' => 'clasicos',
+    'emotion_slug' => 'calma',
+    'active' => true,
+]);
 comprobar_datos($fila !== null && $fila['theme_slug'] === 'clasicos', 'La canción válida debe normalizarse.');
-$inactiva = canciones_prueba()[0];
+$inactiva = $fila;
 $inactiva['active'] = false;
 comprobar_datos(normalizar_cancion($inactiva) === null, 'Las canciones inactivas deben omitirse.');
 
 putenv('CATALOGO_DEMO=1');
-$demo = obtener_catalogo();
-comprobar_datos(count($demo) === 9, 'El modo de prueba debe devolver el catálogo ficticio.');
+$demo = catalogo_activo();
+comprobar_datos(count($demo) >= 60, 'El catálogo local debe cargar canciones suficientes para jugar.');
+foreach ($demo as $cancion) {
+    comprobar_datos(
+        is_file(directorio_audio_local() . DIRECTORY_SEPARATOR . basename(rawurldecode($cancion['audio_path']))),
+        'Cada canción debe apuntar a un archivo local.'
+    );
+}
 
 putenv('CATALOGO_DEMO=0');
 putenv('SUPABASE_URL=');
 putenv('SUPABASE_PUBLISHABLE_KEY=');
 try {
-    obtener_catalogo();
+    catalogo_activo();
     throw new RuntimeException('Un catálogo sin configurar no debe parecer una respuesta correcta.');
 } catch (ErrorApi $error) {
     comprobar_datos(
@@ -61,4 +75,4 @@ try {
     );
 }
 
-echo "Datos: MariaDB, catálogo de prueba y configuración Supabase: OK\n";
+echo "Datos: MariaDB, catálogo local y configuración Supabase: OK\n";

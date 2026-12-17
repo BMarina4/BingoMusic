@@ -1,21 +1,20 @@
 <?php
 declare(strict_types=1);
-
 require __DIR__ . '/../../lib/bootstrap.php';
 
-ejecutar_api(static function (): void {
+ejecutar_api(function (): void {
     exigir_metodo('POST');
     exigir_csrf();
     $entrada = leer_json();
     $email = $entrada['email'] ?? null;
     $alias = $entrada['alias'] ?? null;
     $contrasena = $entrada['password'] ?? null;
-
     if (
         !is_string($email)
-        || strlen(trim($email)) > 254
-        || filter_var(trim($email), FILTER_VALIDATE_EMAIL) === false
+        || !filter_var($email, FILTER_VALIDATE_EMAIL)
+        || strlen($email) > 254
         || !is_string($alias)
+        || trim($alias) === ''
         || preg_match('/^.{1,30}$/us', trim($alias)) !== 1
         || !is_string($contrasena)
         || strlen($contrasena) < 1
@@ -29,7 +28,6 @@ ejecutar_api(static function (): void {
     }
 
     $email = strtolower(trim($email));
-    $alias = trim($alias);
     try {
         $consulta = db()->prepare(
             'INSERT INTO usuarios (email, alias, password_hash)
@@ -37,7 +35,7 @@ ejecutar_api(static function (): void {
         );
         $consulta->execute([
             'email' => $email,
-            'alias' => $alias,
+            'alias' => trim($alias),
             'hash' => password_hash($contrasena, PASSWORD_DEFAULT),
         ]);
     } catch (PDOException $error) {
@@ -49,7 +47,7 @@ ejecutar_api(static function (): void {
 
     $usuario = [
         'id' => (int) db()->lastInsertId(),
-        'alias' => $alias,
+        'alias' => trim($alias),
         'email' => $email,
     ];
     $token = iniciar_sesion_usuario($usuario);
