@@ -1,5 +1,7 @@
 **/.env
 !**/.env.example
+backend/public/audio/*
+!backend/public/audio/.gitkeep
 frontend/node_modules/
 frontend/dist/
 node_modules/
