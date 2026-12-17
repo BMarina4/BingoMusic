@@ -1,8 +1,8 @@
 # Bingo musical
 
-## Hitos 1–4 de 8: Docker, primer JSON, React y POST validado
+## Hitos 1–5 de 8: Docker, API, React, POST y datos
 
-El hito 1 prepara Docker Compose con Apache/PHP 8.5 y MariaDB 11.4. El hito 2 añade `GET /api/catalogo.php`, que devuelve nueve canciones de prueba usando el contrato JSON común. MariaDB queda preparada, pero todavía no se consulta.
+El proyecto avanza por hitos: Docker y el contrato JSON (1–2), React y POST validado (3–4), y ahora conexiones con MariaDB/Supabase (5). En modo demo, el catálogo devuelve nueve canciones ficticias; en modo real lo consulta en Supabase.
 
 ### Requisitos
 
@@ -69,5 +69,22 @@ Con Docker en marcha, ejecuta las pruebas desde PowerShell:
 ```
 
 La prueba verifica el POST válido, emociones/temas inválidos (422) y bodies mal formados (400).
+
+### MariaDB y Supabase
+
+MariaDB usa PDO con las credenciales de `.env`; `sql/mariadb/01-esquema.sql` crea `usuarios` y protege `email` con `UNIQUE`. En un volumen ya existente, aplica el esquema una vez con:
+
+```powershell
+docker compose exec -T mariadb sh -c 'mariadb -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE" < /docker-entrypoint-initdb.d/01-esquema.sql'
+docker compose exec web php /var/www/tests/datos.php
+```
+
+Para Supabase, ejecuta `sql/supabase/01-catalogo.sql` y después `02-datos.sql` en SQL Editor. El esquema activa RLS y concede al rol anónimo solo lectura de filas activas. Configura `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY` en `.env`; usa la clave publishable, nunca una clave `secret`. Después recrea el servicio web:
+
+```powershell
+docker compose up -d --force-recreate web
+```
+
+`CATALOGO_DEMO=1` sirve nueve canciones ficticias para desarrollo sin Supabase. Con `CATALOGO_DEMO=0`, PHP consulta Supabase y devuelve un 503 controlado si faltan credenciales o el servicio no responde; no sustituye silenciosamente el catálogo real por datos de prueba. `backend/tests/datos.php` comprueba PDO, la restricción del email, el modo demo y el error de configuración.
 
 El `.env` local no se sube a Git. Solo `.env.example`, sin contraseñas reales, forma parte del proyecto.

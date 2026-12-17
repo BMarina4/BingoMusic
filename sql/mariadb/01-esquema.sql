@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS usuarios (
+  id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  email         VARCHAR(254) NOT NULL,
+  alias         VARCHAR(30) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  creado_en     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT uq_usuarios_email UNIQUE (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

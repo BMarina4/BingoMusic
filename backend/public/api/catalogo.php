@@ -5,5 +5,5 @@ require __DIR__ . '/../../lib/bootstrap.php';
 
 ejecutar_api(static function (): void {
     exigir_metodo('GET');
-    responder_json(canciones_prueba());
+    responder_json(obtener_catalogo());
 });

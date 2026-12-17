@@ -40,12 +40,15 @@ if ($success.Headers -notmatch '(?im)^Content-Type:\s*application/json') {
 }
 
 $successBody = $success.Body | ConvertFrom-Json
-if ($successBody.ok -ne $true -or @($successBody.data).Count -ne 9) {
-    throw 'GET no cumple el contrato de éxito o no devuelve las nueve canciones'
+if ($successBody.ok -ne $true -or @($successBody.data).Count -lt 1) {
+    throw 'GET no cumple el contrato de éxito o devuelve el catálogo vacío'
 }
 foreach ($song in $successBody.data) {
     if ($null -eq $song.id -or [string]::IsNullOrWhiteSpace($song.title) -or
-        [string]::IsNullOrWhiteSpace($song.artist) -or $song.active -ne $true) {
+        [string]::IsNullOrWhiteSpace($song.artist) -or
+        [string]::IsNullOrWhiteSpace($song.audio_path) -or
+        [string]::IsNullOrWhiteSpace($song.theme_slug) -or
+        [string]::IsNullOrWhiteSpace($song.emotion_slug) -or $song.active -ne $true) {
         throw 'El catálogo contiene una canción con campos incompletos o inactiva'
     }
 }
@@ -65,4 +68,4 @@ if ($errorBody.ok -ne $false -or
     throw 'POST no cumple el contrato JSON de error'
 }
 
-Write-Output 'OK: GET 200 con catálogo y POST 405 con contrato de error.'
+Write-Output "OK: GET 200 con $(@($successBody.data).Count) canciones y POST 405 con contrato de error."
